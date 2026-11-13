@@ -8,7 +8,8 @@
         </a>
         <nav class="hidden gap-8 text-sm md:flex" aria-label="Navigasi utama">
             <a class="<%= active === 'beranda' ? aktif : biasa %>" href="/" <%- active === 'beranda' ? 'aria-current="page"' : '' %>>Beranda</a>
-            <a class="<%= biasa %>" href="/#produk">Produk</a>
+            <a class="<%= biasa %>" href="/#produk">Katalog</a>
+            <a class="<%= active === 'produk' ? aktif : biasa %>" href="/produk" <%- active === 'produk' ? 'aria-current="page"' : '' %>>Kelola Produk</a>
             <a class="<%= active === 'bantuan' ? aktif : biasa %>" href="/bantuan" <%- active === 'bantuan' ? 'aria-current="page"' : '' %>>Bantuan</a>
         </nav>
         <a class="justify-self-end rounded border border-brand px-4 py-2 text-sm font-semibold text-brand-dark no-underline transition-colors hover:bg-brand hover:text-white" href="/bantuan">Tanya kami &rarr;</a>
