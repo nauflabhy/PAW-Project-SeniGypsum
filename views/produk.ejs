@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <%- include('partials/head', { title: 'Kelola Produk | Toko Seni Gypsum' }) %>
+</head>
+<body class="bg-white font-sans text-base leading-relaxed text-ink antialiased">
+
+    <%- include('partials/header', { active: 'produk' }) %>
+
+    <main class="min-h-[calc(100vh-12rem)] bg-paper pb-24 pt-10 sm:pt-14">
+        <div class="mx-auto w-[min(100%-3rem,70rem)]">
+            <div class="mb-8">
+                <p class="mb-3 text-xs font-bold uppercase tracking-[.12em] text-brand">Panel admin</p>
+                <h1 class="font-display text-4xl font-normal leading-[1.1] tracking-tight text-brand-dark sm:text-5xl">Kelola produk</h1>
+                <p class="mt-3 max-w-[56ch] text-sm text-muted">Tambah, ubah, dan hapus produk. Semua perubahan dikirim ke REST API dan tersimpan di database.</p>
+            </div>
+
+            <!-- Notifikasi -->
+            <div id="notif" class="mb-5 hidden rounded border px-4 py-3 text-sm" role="status" aria-live="polite"></div>
+
+            <div class="grid gap-8 lg:grid-cols-[22rem_1fr]">
+                <!-- Form tambah / ubah -->
+                <section class="h-fit rounded-[10px] border border-line bg-white p-6" aria-labelledby="form-title">
+                    <h2 id="form-title" class="mb-5 font-display text-2xl font-medium text-brand-dark">Tambah produk</h2>
+                    <form id="produk-form" class="space-y-4" novalidate>
+                        <input type="hidden" id="produk-id">
+                        <div>
+                            <label for="f-name" class="mb-1 block text-sm font-semibold">Nama produk</label>
+                            <input id="f-name" type="text" maxlength="100" required class="w-full rounded border border-line px-3 py-2.5 text-[.95rem] focus:border-brand">
+                        </div>
+                        <div>
+                            <label for="f-category" class="mb-1 block text-sm font-semibold">Kategori</label>
+                            <input id="f-category" type="text" list="kategori-list" maxlength="50" required class="w-full rounded border border-line px-3 py-2.5 text-[.95rem] focus:border-brand">
+                            <datalist id="kategori-list">
+                                <option value="List Gypsum"><option value="Board Gypsum"><option value="Cat"><option value="Hollow">
+                            </datalist>
+                        </div>
+                        <div>
+                            <label for="f-price" class="mb-1 block text-sm font-semibold">Harga (Rp)</label>
+                            <input id="f-price" type="number" min="0" step="1" required class="w-full rounded border border-line px-3 py-2.5 text-[.95rem] focus:border-brand">
+                        </div>
+                        <div>
+                            <label for="f-spec" class="mb-1 block text-sm font-semibold">Spesifikasi</label>
+                            <textarea id="f-spec" rows="3" maxlength="255" class="w-full rounded border border-line px-3 py-2.5 text-[.95rem] focus:border-brand"></textarea>
+                        </div>
+                        <div class="flex gap-3 pt-1">
+                            <button id="btn-simpan" type="submit" class="rounded border border-brand bg-brand px-5 py-2.5 text-[.95rem] font-semibold text-white transition-colors hover:bg-brand-dark">Simpan</button>
+                            <button id="btn-batal" type="button" class="hidden rounded border border-line px-5 py-2.5 text-[.95rem] font-semibold text-brand-dark hover:bg-sage-light">Batal</button>
+                        </div>
+                    </form>
+                </section>
+
+                <!-- Tabel produk -->
+                <section class="overflow-hidden rounded-[10px] border border-line bg-white" aria-labelledby="tabel-title">
+                    <div class="flex items-center justify-between border-b border-line px-6 py-4">
+                        <h2 id="tabel-title" class="font-display text-2xl font-medium text-brand-dark">Daftar produk</h2>
+                        <span id="total" class="text-xs font-semibold uppercase tracking-widest text-muted"></span>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full min-w-[34rem] text-left text-sm">
+                            <thead class="bg-sage-light text-xs uppercase tracking-wider text-muted">
+                                <tr>
+                                    <th class="px-6 py-3">ID</th>
+                                    <th class="px-3 py-3">Produk</th>
+                                    <th class="px-3 py-3">Harga</th>
+                                    <th class="px-6 py-3 text-right">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="produk-body" class="divide-y divide-line">
+                                <tr><td colspan="4" class="px-6 py-8 text-center text-muted">Memuat data...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+            </div>
+        </div>
+    </main>
+
+    <%- include('partials/footer') %>
+
+    <script>
+    (function () {
+      var API = '/api/produk';
+      var form = document.getElementById('produk-form');
+      var body = document.getElementById('produk-body');
+      var notif = document.getElementById('notif');
+      var total = document.getElementById('total');
+      var formTitle = document.getElementById('form-title');
+      var btnBatal = document.getElementById('btn-batal');
+      var fId = document.getElementById('produk-id');
+      var fName = document.getElementById('f-name');
+      var fCategory = document.getElementById('f-category');
+      var fPrice = document.getElementById('f-price');
+      var fSpec = document.getElementById('f-spec');
+      var cache = {};
+      var timer;
+
+      function rupiah(n) { return 'Rp ' + Number(n).toLocaleString('id-ID'); }
+
+      function notify(pesan, ok) {
+        clearTimeout(timer);
+        notif.className = 'mb-5 rounded border px-4 py-3 text-sm ' +
+          (ok ? 'border-brand/30 bg-sage text-brand-dark' : 'border-red-300 bg-red-50 text-red-800');
+        notif.textContent = pesan;
+        timer = setTimeout(function () { notif.classList.add('hidden'); }, 5000);
+      }
+
+      // Semua request ke backend lewat fungsi ini
+      function request(url, options) {
+        return fetch(url, options).then(function (res) {
+          return res.json().catch(function () { return {}; }).then(function (data) {
+            if (!res.ok) {
+              var msg = data.errors && data.errors.length ? data.errors.join(' ') : (data.message || 'Terjadi kesalahan.');
+              throw new Error(msg);
+            }
+            return data;
+          });
+        });
+      }
+
+      function cell(tag, className, text) {
+        var el = document.createElement(tag);
+        el.className = className;
+        el.textContent = text; // textContent: aman dari injeksi HTML
+        return el;
+      }
+
+      function aksiBtn(label, aksi, id, className) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.dataset.aksi = aksi;
+        b.dataset.id = id;
+        b.className = className;
+        b.textContent = label;
+        return b;
+      }
+
+      function render(list) {
+        body.textContent = '';
+        cache = {};
+        total.textContent = list.length + ' produk';
+        if (!list.length) {
+          var kosong = document.createElement('tr');
+          var td = cell('td', 'px-6 py-8 text-center text-muted', 'Belum ada produk. Tambahkan lewat form di samping.');
+          td.colSpan = 4;
+          kosong.appendChild(td);
+          body.appendChild(kosong);
+          return;
+        }
+        list.forEach(function (p) {
+          cache[p.id] = p;
+          var tr = document.createElement('tr');
+          tr.appendChild(cell('td', 'px-6 py-4 text-muted', p.id));
+
+          var info = cell('td', 'px-3 py-4', '');
+          info.appendChild(cell('div', 'font-semibold text-brand-dark', p.name));
+          info.appendChild(cell('div', 'text-xs text-muted', p.category + (p.spec ? ' · ' + p.spec : '')));
+          tr.appendChild(info);
+
+          tr.appendChild(cell('td', 'whitespace-nowrap px-3 py-4 font-semibold text-brand', rupiah(p.price)));
+
+          var aksi = cell('td', 'whitespace-nowrap px-6 py-4 text-right', '');
+          aksi.appendChild(aksiBtn('Edit', 'edit', p.id, 'mr-3 font-semibold text-brand-dark underline underline-offset-4'));
+          aksi.appendChild(aksiBtn('Hapus', 'hapus', p.id, 'font-semibold text-red-700 underline underline-offset-4'));
+          tr.appendChild(aksi);
+          body.appendChild(tr);
+        });
+      }
+
+      // READ: ambil data terbaru dari database lewat API
+      function muat() {
+        return request(API)
+          .then(function (r) { render(r.data); })
+          .catch(function (e) {
+            body.textContent = '';
+            var tr = document.createElement('tr');
+            var td = cell('td', 'px-6 py-8 text-center text-red-700', 'Gagal memuat data: ' + e.message);
+            td.colSpan = 4;
+            tr.appendChild(td);
+            body.appendChild(tr);
+          });
+      }
+
+      function resetForm() {
+        form.reset();
+        fId.value = '';
+        formTitle.textContent = 'Tambah produk';
+        btnBatal.classList.add('hidden');
+      }
+
+      function mulaiEdit(p) {
+        fId.value = p.id;
+        fName.value = p.name;
+        fCategory.value = p.category;
+        fPrice.value = p.price;
+        fSpec.value = p.spec || '';
+        formTitle.textContent = 'Ubah produk #' + p.id;
+        btnBatal.classList.remove('hidden');
+        fName.focus();
+        form.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+
+      // CREATE / UPDATE
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var id = fId.value;
+        var payload = { name: fName.value, category: fCategory.value, price: fPrice.value, spec: fSpec.value };
+
+        request(id ? API + '/' + id : API, {
+          method: id ? 'PUT' : 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        })
+          .then(function (r) { notify(r.message, true); resetForm(); return muat(); })
+          .catch(function (err) { notify(err.message, false); });
+      });
+
+      btnBatal.addEventListener('click', resetForm);
+
+      body.addEventListener('click', function (e) {
+        var tombol = e.target.closest('button[data-aksi]');
+        if (!tombol) return;
+        var id = tombol.dataset.id;
+        var p = cache[id];
+
+        if (tombol.dataset.aksi === 'edit' && p) return mulaiEdit(p);
+
+        // DELETE
+        if (tombol.dataset.aksi === 'hapus' && p && confirm('Hapus produk "' + p.name + '"?')) {
+          request(API + '/' + id, { method: 'DELETE' })
+            .then(function (r) {
+              notify(r.message, true);
+              if (fId.value === String(id)) resetForm();
+              return muat();
+            })
+            .catch(function (err) { notify(err.message, false); });
+        }
+      });
+
+      muat();
+    })();
+    </script>
+</body>
+</html>
