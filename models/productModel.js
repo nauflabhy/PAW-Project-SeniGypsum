@@ -1,18 +1,38 @@
-const products = [
-  { id: 1, name: 'List C1 / Bambu', price: 25000, category: 'List Gypsum', spec: 'Panjang 4m, motif bambu klasik' },
-  { id: 2, name: 'Board Gypsum Elephant 9mm', price: 65000, category: 'Board Gypsum', spec: 'Ketebalan 9mm, tahan lendut' },
-  { id: 3, name: 'Jayaboard Sheetrock', price: 72000, category: 'Board Gypsum', spec: 'Teknologi inti gipsum lebih ringan' },
-  { id: 4, name: 'Cat Plafon Jota防 (Putih)', price: 145000, category: 'Cat', spec: 'Isi 5kg, khusus interior plafon anti-jamur' },
-  { id: 5, name: 'Baja Ringan Hollow 4x4', price: 32000, category: 'Hollow', spec: 'Ketebalan 0.3mm, galvalum anti-karat' }
-];
+// Model: satu-satunya tempat yang menulis query SQL untuk tabel produk.
+const db = require('../config/database');
+
+const COLUMNS = 'id, name, price, category, spec';
 
 const Product = {
-  getAll: () => {
-    return products;
+  getAll: async () => {
+    const [rows] = await db.query(`SELECT ${COLUMNS} FROM produk ORDER BY id ASC`);
+    return rows;
   },
 
-  getById: (id) => {
-    return products.find((p) => p.id === Number(id)) || null;
+  getById: async (id) => {
+    const [rows] = await db.query(`SELECT ${COLUMNS} FROM produk WHERE id = ?`, [id]);
+    return rows[0] || null;
+  },
+
+  create: async ({ name, price, category, spec }) => {
+    const [result] = await db.query(
+      'INSERT INTO produk (name, price, category, spec) VALUES (?, ?, ?, ?)',
+      [name, price, category, spec]
+    );
+    return Product.getById(result.insertId);
+  },
+
+  update: async (id, { name, price, category, spec }) => {
+    await db.query(
+      'UPDATE produk SET name = ?, price = ?, category = ?, spec = ? WHERE id = ?',
+      [name, price, category, spec, id]
+    );
+    return Product.getById(id);
+  },
+
+  remove: async (id) => {
+    const [result] = await db.query('DELETE FROM produk WHERE id = ?', [id]);
+    return result.affectedRows > 0;
   }
 };
 

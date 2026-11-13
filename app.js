@@ -1,8 +1,12 @@
+require('dotenv').config();
+
 const express = require('express');
 const path = require('path');
 const appConfig = require('./config/appConfig');
 const { formatRupiah } = require('./utils/formatter');
+const db = require('./config/database');
 const loggerMiddleware = require('./middlewares/logger');
+const errorHandler = require('./middlewares/errorHandler');
 const apiRoutes = require('./routes/apiRoutes');
 const viewRoutes = require('./routes/viewRoutes');
 
@@ -28,13 +32,29 @@ app.use(express.urlencoded({ extended: true }));
 app.use('/', viewRoutes);         // Route halaman (frontend)
 app.use('/api', apiRoutes);       // Route khusus API
 
+// Endpoint /api yang tidak dikenal -> 404 dalam bentuk JSON
+app.use('/api', (req, res) => {
+    res.status(404).json({ status: 'error', message: 'Endpoint API tidak ditemukan.' });
+});
+
+// Error handler harus dipasang paling akhir
+app.use(errorHandler);
+
 // 4. Menjalankan Server
-app.listen(PORT, () => {
+app.listen(PORT, async () => {
     console.log(`====================================================`);
     console.log(`🚀 Server berhasil dijalankan!`);
     console.log(`💻 Frontend URL : http://localhost:${PORT}`);
     console.log(`💬 Halaman Chat : http://localhost:${PORT}/bantuan`);
     console.log(`🌐 API Status   : http://localhost:${PORT}/api/status`);
     console.log(`📦 API Produk   : http://localhost:${PORT}/api/produk`);
+    console.log(`🛠️  Kelola Produk : http://localhost:${PORT}/produk`);
+    try {
+        const cfg = await db.testConnection();
+        console.log(`🗄️  Database      : terhubung (${cfg.user}@${cfg.host}:${cfg.port}/${cfg.database})`);
+    } catch (err) {
+        console.log(`❌ Database      : GAGAL terhubung - ${err.message}`);
+        console.log(`   Cek file .env lalu jalankan: npm run db:setup`);
+    }
     console.log(`====================================================`);
 });

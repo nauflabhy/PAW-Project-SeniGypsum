@@ -1,6 +1,7 @@
 const ProductModel = require('../models/productModel');
 const { shopMetaData } = require('../config/appConfig');
 const { formatRupiah } = require('../utils/formatter');
+const asyncHandler = require('../utils/asyncHandler');
 
 const SARAN_AWAL = ['Informasi produk', 'Layanan pemasangan', 'Pertanyaan lainnya'];
 
@@ -10,32 +11,38 @@ const normalisasi = (teks) =>
 
 const adaKata = (teks, daftar) => daftar.some((k) => teks.includes(k));
 
-const daftarProduk = () =>
-  ProductModel.getAll()
+const daftarProduk = async () =>
+  (await ProductModel.getAll())
     .map((p) => `• ${p.name} (${p.category}) - ${formatRupiah(p.price)}`)
     .join('\n');
 
 const detailProduk = (p) =>
   `${p.name}\nKategori: ${p.category}\nHarga: ${formatRupiah(p.price)}\nSpesifikasi: ${p.spec}\n\nUntuk ketersediaan stok, silakan hubungi toko langsung.`;
 
-// Mencari produk yang disebut pengguna (berdasarkan nama atau kata kunci)
-const cariProduk = (teks) => {
-  const semua = ProductModel.getAll();
-  const langsung = semua.find((p) => teks.includes(normalisasi(p.name)));
+// Mencari produk yang disebut pengguna (berdasarkan nama atau kata kunci).
+// Data produk selalu diambil dari database, jadi produk baru/terhapus langsung ikut berubah.
+const ALIAS_PRODUK = [
+  { kata: ['list', 'c1', 'bambu'], nama: 'list c1' },
+  { kata: ['elephant', 'gajah'], nama: 'elephant' },
+  { kata: ['jayaboard', 'sheetrock'], nama: 'jayaboard' },
+  { kata: ['cat', 'jota', 'jotun'], nama: 'jota' },
+  { kata: ['hollow', 'baja ringan', 'rangka'], nama: 'hollow' }
+];
+
+const cariProduk = async (teks) => {
+  const semua = await ProductModel.getAll();
+  const langsung = semua.find((p) => {
+    const nama = normalisasi(p.name);
+    return nama.length >= 3 && teks.includes(nama); // nama terlalu pendek rawan salah cocok
+  });
   if (langsung) return langsung;
 
-  const kataKunci = {
-    1: ['list', 'c1', 'bambu'],
-    2: ['elephant', 'gajah'],
-    3: ['jayaboard', 'sheetrock'],
-    4: ['cat', 'jota', 'jotun'],
-    5: ['hollow', 'baja ringan', 'rangka']
-  };
-  const id = Object.keys(kataKunci).find((k) => adaKata(teks, kataKunci[k]));
-  return id ? ProductModel.getById(id) : null;
+  const alias = ALIAS_PRODUK.find((a) => adaKata(teks, a.kata));
+  if (!alias) return null;
+  return semua.find((p) => normalisasi(p.name).includes(alias.nama)) || null;
 };
 
-const jawab = (pesan) => {
+const jawab = async (pesan) => {
   const teks = normalisasi(pesan);
 
   if (!teks) {
@@ -70,14 +77,14 @@ const jawab = (pesan) => {
     };
   }
 
-  const produk = cariProduk(teks);
+  const produk = await cariProduk(teks);
   if (produk) {
     return { reply: detailProduk(produk), suggestions: ['Lihat semua produk', 'Layanan pemasangan'] };
   }
 
   if (adaKata(teks, ['produk', 'katalog', 'barang', 'harga', 'daftar', 'jual', 'tersedia', 'gypsum', 'gipsum'])) {
     return {
-      reply: `Produk yang tersedia di toko kami:\n${daftarProduk()}\n\nTanyakan nama produknya untuk melihat detail.`,
+      reply: `Produk yang tersedia di toko kami:\n${await daftarProduk()}\n\nTanyakan nama produknya untuk melihat detail.`,
       suggestions: ['Layanan pemasangan', 'Jam buka toko']
     };
   }
@@ -96,7 +103,7 @@ const jawab = (pesan) => {
 };
 
 const chatController = {
-  kirimPesan: (req, res) => {
+  kirimPesan: asyncHandler(async (req, res) => {
     const { message } = req.body || {};
     if (typeof message !== 'string' || message.length > 300) {
       return res.status(400).json({
@@ -104,8 +111,8 @@ const chatController = {
         message: 'Pesan harus berupa teks dengan panjang maksimal 300 karakter.'
       });
     }
-    res.json({ status: 'success', ...jawab(message) });
-  }
+    res.json({ status: 'success', ...(await jawab(message)) });
+  })
 };
 
 module.exports = chatController;
