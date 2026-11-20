@@ -80,14 +80,12 @@ const buildContents = (contextText, message, history) => {
 };
 
 const buildRequestBody = (contents) => {
-  const generationConfig = {
-    temperature: cfg.generation.temperature,
-    topP: cfg.generation.topP,
-    maxOutputTokens: cfg.generation.maxOutputTokens
-  };
-  if (cfg.generation.thinkingBudget !== undefined) {
-    generationConfig.thinkingConfig = { thinkingBudget: cfg.generation.thinkingBudget };
-  }
+  const g = cfg.generation;
+  const generationConfig = { maxOutputTokens: g.maxOutputTokens };
+  if (g.temperature !== undefined) generationConfig.temperature = g.temperature;
+  if (g.topP !== undefined) generationConfig.topP = g.topP;
+  if (g.thinkingLevel) generationConfig.thinkingConfig = { thinkingLevel: g.thinkingLevel };
+  else if (g.thinkingBudget !== undefined) generationConfig.thinkingConfig = { thinkingBudget: g.thinkingBudget };
   return {
     systemInstruction: { parts: [{ text: SYSTEM_INSTRUCTION }] },
     contents,
