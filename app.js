@@ -8,6 +8,9 @@ const db = require('./config/database');
 const loggerMiddleware = require('./middlewares/logger');
 const errorHandler = require('./middlewares/errorHandler');
 const apiRoutes = require('./routes/apiRoutes');
+const chatRoutes = require('./routes/chatRoutes');
+const geminiService = require('./services/geminiService');
+const geminiConfig = require('./config/gemini');
 const viewRoutes = require('./routes/viewRoutes');
 
 const app = express();
@@ -25,11 +28,12 @@ app.locals.formatRupiah = formatRupiah;
 app.use(loggerMiddleware);
 
 // Middleware bawaan untuk memparsing data JSON & URL-encoded
-app.use(express.json());
+app.use(express.json({ limit: '20kb' })); // batas ukuran body, melindungi endpoint chat
 app.use(express.urlencoded({ extended: true }));
 
 // 3. Registrasi Routing / Endpoint
 app.use('/', viewRoutes);         // Route halaman (frontend)
+app.use('/api/chat', chatRoutes);  // AI Assistant (Gemini)
 app.use('/api', apiRoutes);       // Route khusus API
 
 // Endpoint /api yang tidak dikenal -> 404 dalam bentuk JSON
@@ -41,7 +45,7 @@ app.use('/api', (req, res) => {
 app.use(errorHandler);
 
 // 4. Menjalankan Server
-app.listen(PORT, async () => {
+const start = () => app.listen(PORT, async () => {
     console.log(`====================================================`);
     console.log(`🚀 Server berhasil dijalankan!`);
     console.log(`💻 Frontend URL : http://localhost:${PORT}`);
@@ -49,6 +53,7 @@ app.listen(PORT, async () => {
     console.log(`🌐 API Status   : http://localhost:${PORT}/api/status`);
     console.log(`📦 API Produk   : http://localhost:${PORT}/api/produk`);
     console.log(`🛠️  Kelola Produk : http://localhost:${PORT}/produk`);
+    console.log(`🤖 Gemini AI    : ${geminiService.isConfigured() ? `API key terisi (model ${geminiConfig.model})` : 'GEMINI_API_KEY belum diisi di .env'}`);
     try {
         const cfg = await db.testConnection();
         console.log(`🗄️  Database      : terhubung (${cfg.user}@${cfg.host}:${cfg.port}/${cfg.database})`);
@@ -58,3 +63,9 @@ app.listen(PORT, async () => {
     }
     console.log(`====================================================`);
 });
+
+// Server hanya dijalankan jika file ini dieksekusi langsung (node app.js).
+// Saat di-require oleh pengujian otomatis, app diekspor tanpa membuka port.
+if (require.main === module) start();
+
+module.exports = app;

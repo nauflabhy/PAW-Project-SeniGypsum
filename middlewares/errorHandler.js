@@ -14,7 +14,7 @@ const errorHandler = (err, req, res, next) => {
         : err.message;
 
   if (req.originalUrl.startsWith('/api')) {
-    return res.status(status).json({ status: 'error', message });
+    return res.status(status).json({ success: false, status: 'error', message });
   }
   res.status(status).send(message);
 };

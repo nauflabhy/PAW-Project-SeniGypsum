@@ -10,7 +10,7 @@
     "start": "node app.js",
     "dev": "node app.js",
     "db:setup": "node utils/setupDb.js",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "node --test tests/*.test.js"
   },
   "dependencies": {
     "dotenv": "^18.0.10",

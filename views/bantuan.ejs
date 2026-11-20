@@ -21,7 +21,7 @@
                     <span class="grid h-8 w-8 place-items-center rounded-full bg-brand text-sm font-bold text-white">S</span>
                     <div>
                         <strong id="help-title" class="block text-[.95rem] leading-snug">Asisten Toko Seni</strong>
-                        <span class="flex items-center gap-1.5 text-xs text-muted"><span class="h-1.5 w-1.5 rounded-full bg-dot"></span>Siap membantu</span>
+                        <span id="status-asisten" class="flex items-center gap-1.5 text-xs text-muted"><span class="h-1.5 w-1.5 rounded-full bg-dot"></span>Siap membantu</span>
                     </div>
                     <span class="ml-auto text-xs font-bold uppercase tracking-widest text-muted">Bantuan</span>
                 </div>
@@ -29,18 +29,18 @@
                 <div id="chat-log" class="flex h-72 flex-col gap-2.5 overflow-y-auto bg-paper px-6 py-5 sm:h-[22rem]" role="log" aria-live="polite" aria-label="Percakapan"></div>
 
                 <div id="chat-chips" class="flex flex-wrap gap-2 border-t border-line px-6 py-3.5" aria-label="Topik cepat">
-                    <button type="button" data-pesan="Informasi produk" class="">Informasi produk</button>
-                    <button type="button" data-pesan="Layanan pemasangan" class="">Layanan pemasangan</button>
-                    <button type="button" data-pesan="Pertanyaan lainnya" class="">Pertanyaan lainnya</button>
+                    <button type="button" data-pesan="Apa saja produk yang tersedia?" class="">Daftar produk</button>
+                    <button type="button" data-pesan="Berapa biaya layanan pemasangan plafon?" class="">Biaya pemasangan</button>
+                    <button type="button" data-pesan="Di mana alamat toko dan jam bukanya?" class="">Alamat &amp; jam buka</button>
                 </div>
 
                 <form id="chat-form" class="flex gap-3 px-6" autocomplete="off">
                     <label class="sr-only" for="pesan">Tulis pertanyaan Anda</label>
                     <input id="pesan" name="pesan" type="text" maxlength="300" required placeholder="Tulis pertanyaan Anda..."
-                           class="min-w-0 flex-1 rounded border border-line px-4 py-3 text-[.95rem] text-ink focus:border-brand">
-                    <button type="submit" class="rounded border border-brand bg-brand px-6 py-3 text-[.95rem] font-semibold text-white transition-colors hover:bg-brand-dark">Kirim &uarr;</button>
+                           class="min-w-0 flex-1 rounded border border-line px-4 py-3 text-base text-ink focus:border-brand disabled:bg-paper disabled:text-muted">
+                    <button id="kirim" type="submit" class="shrink-0 rounded border border-brand bg-brand px-4 py-3 text-[.95rem] font-semibold text-white transition-colors hover:bg-brand-dark disabled:cursor-not-allowed disabled:opacity-60 sm:px-6">Kirim &uarr;</button>
                 </form>
-                <p class="px-6 pb-5 pt-3 text-xs text-[#6f7c74]">Asisten memberikan informasi berdasarkan data toko yang tersedia.</p>
+                <p class="px-6 pb-5 pt-3 text-xs text-[#6f7c74]">Dijawab oleh AI (Google Gemini) berdasarkan data toko. Jawaban bisa keliru, untuk stok dan harga pasti hubungi toko.</p>
             </section>
         </div>
     </main>
@@ -50,72 +50,133 @@
 
     <script>
     (function () {
-      var CHIP = 'rounded-full border border-line bg-white px-3.5 py-1.5 text-[.8rem] font-medium text-brand-dark transition-colors hover:bg-sage-light';
-      var BUBBLE = 'max-w-[82%] whitespace-pre-line rounded-lg px-3.5 py-2.5 text-[.9rem] leading-normal ';
+      var CHIP = 'rounded-full border border-line bg-white px-3.5 py-1.5 text-[.8rem] font-medium text-brand-dark transition-colors hover:bg-sage-light disabled:opacity-50';
+      var BUBBLE = 'max-w-[85%] whitespace-pre-line break-words rounded-lg px-3.5 py-2.5 text-[.9rem] leading-normal ';
       var BUBBLE_IN = BUBBLE + 'self-start border border-line bg-white text-ink';
       var BUBBLE_OUT = BUBBLE + 'self-end bg-brand text-white';
+      var BUBBLE_ERR = BUBBLE + 'self-start border border-red-200 bg-red-50 text-red-800';
+      var MAKS_RIWAYAT = 6;       // jumlah giliran terakhir yang dikirim sebagai konteks
+      var TIMEOUT_MS = 30000;     // batas tunggu respons backend
 
       var panel = document.getElementById('chat-panel');
       var log = document.getElementById('chat-log');
       var chips = document.getElementById('chat-chips');
       var form = document.getElementById('chat-form');
       var input = document.getElementById('pesan');
+      var tombolKirim = document.getElementById('kirim');
+      var status = document.getElementById('status-asisten');
       var sibuk = false;
+      var riwayat = [];           // [{ role: 'user' | 'model', text }]
 
-      // Gaya chip awal (dirender server) disamakan dengan chip dinamis
       Array.prototype.forEach.call(chips.querySelectorAll('button'), function (b) { b.className = CHIP; });
+
+      function gulir() { log.scrollTop = log.scrollHeight; }
 
       function tambahBubble(teks, arah) {
         var el = document.createElement('div');
         el.className = arah === 'out' ? BUBBLE_OUT : BUBBLE_IN;
-        el.textContent = teks; // textContent: aman dari injeksi HTML
+        el.textContent = teks; // textContent: jawaban AI tidak pernah ditafsirkan sebagai HTML
         log.appendChild(el);
-        log.scrollTop = log.scrollHeight;
+        gulir();
         return el;
       }
 
-      function isiSaran(daftar) {
-        chips.textContent = '';
-        daftar.forEach(function (teks) {
-          var b = document.createElement('button');
-          b.type = 'button';
-          b.className = CHIP;
-          b.dataset.pesan = teks;
-          b.textContent = teks;
-          chips.appendChild(b);
-        });
+      // Indikator loading: tiga titik yang melompat
+      function tampilkanLoading() {
+        var el = document.createElement('div');
+        el.className = BUBBLE_IN + ' flex items-center gap-1';
+        el.setAttribute('role', 'status');
+        el.setAttribute('aria-label', 'Asisten sedang mengetik');
+        for (var i = 0; i < 3; i++) {
+          var d = document.createElement('span');
+          d.className = 'h-1.5 w-1.5 animate-bounce rounded-full bg-muted';
+          d.style.animationDelay = (i * 0.15) + 's';
+          el.appendChild(d);
+        }
+        log.appendChild(el);
+        gulir();
+        return el;
       }
 
-      function kirim(teks) {
-        teks = teks.trim();
+      // Pesan error + tombol "Coba lagi"
+      function tampilkanError(pesan, teksAsal) {
+        var el = document.createElement('div');
+        el.className = BUBBLE_ERR;
+        el.setAttribute('role', 'alert');
+        el.appendChild(document.createTextNode(pesan + ' '));
+        var ulang = document.createElement('button');
+        ulang.type = 'button';
+        ulang.className = 'font-semibold underline underline-offset-2';
+        ulang.textContent = 'Coba lagi';
+        ulang.addEventListener('click', function () {
+          if (sibuk) return;
+          el.remove();
+          kirim(teksAsal, true);
+        });
+        el.appendChild(ulang);
+        log.appendChild(el);
+        gulir();
+      }
+
+      function aturSibuk(nilai) {
+        sibuk = nilai;
+        input.disabled = nilai;
+        tombolKirim.disabled = nilai;
+        Array.prototype.forEach.call(chips.querySelectorAll('button'), function (b) { b.disabled = nilai; });
+        log.setAttribute('aria-busy', nilai ? 'true' : 'false');
+        status.lastChild.textContent = nilai ? 'Sedang mengetik...' : 'Siap membantu';
+      }
+
+      function kirim(teks, ulang) {
+        teks = (teks || '').trim();
         if (!teks || sibuk) return;
-        sibuk = true;
-        tambahBubble(teks, 'out');
-        var mengetik = tambahBubble('Mengetik...', 'in');
-        mengetik.classList.add('italic', 'text-muted');
+        aturSibuk(true);
+        if (!ulang) tambahBubble(teks, 'out');
+        var loading = tampilkanLoading();
+
+        var kontrol = new AbortController();
+        var timer = setTimeout(function () { kontrol.abort(); }, TIMEOUT_MS);
 
         fetch('/api/chat', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ message: teks })
+          body: JSON.stringify({ message: teks, history: riwayat.slice(-MAKS_RIWAYAT) }),
+          signal: kontrol.signal
         })
-          .then(function (res) { return res.json().then(function (d) { return { ok: res.ok, data: d }; }); })
+          .then(function (res) {
+            return res.json().catch(function () { return {}; }).then(function (d) { return { ok: res.ok, data: d }; });
+          })
           .then(function (r) {
-            mengetik.remove();
-            if (!r.ok) throw new Error(r.data.message || 'Terjadi kesalahan.');
-            tambahBubble(r.data.reply, 'in');
-            if (r.data.suggestions) isiSaran(r.data.suggestions);
+            loading.remove();
+            if (!r.ok || !r.data.success) {
+              tampilkanError((r.data && r.data.message) || 'Terjadi kesalahan pada layanan AI.', teks);
+              return;
+            }
+            var jawab = r.data.data.reply;
+            tambahBubble(jawab, 'in');
+            // Penolakan guardrail tidak dimasukkan ke riwayat agar tidak ikut terkirim lagi
+            if (r.data.data.source !== 'guardrail') {
+              riwayat.push({ role: 'user', text: teks }, { role: 'model', text: jawab });
+              riwayat = riwayat.slice(-MAKS_RIWAYAT);
+            }
           })
-          .catch(function () {
-            mengetik.remove();
-            tambahBubble('Pesan belum terkirim. Periksa koneksi Anda lalu coba lagi.', 'in');
+          .catch(function (err) {
+            loading.remove();
+            tampilkanError(err && err.name === 'AbortError'
+              ? 'Asisten terlalu lama merespons.'
+              : 'Pesan belum terkirim. Periksa koneksi Anda.', teks);
           })
-          .then(function () { sibuk = false; input.focus(); });
+          .then(function () {
+            clearTimeout(timer);
+            aturSibuk(false);
+            input.focus();
+          });
       }
 
       form.addEventListener('submit', function (e) {
         e.preventDefault();
         var teks = input.value;
+        if (!teks.trim()) { input.focus(); return; }
         input.value = '';
         kirim(teks);
       });
@@ -125,9 +186,9 @@
         if (tombol) kirim(tombol.dataset.pesan);
       });
 
-      // Sapaan awal; jika datang dari "Tanya produk ini", langsung bahas produk itu
-      tambahBubble('Halo! Saya asisten Toko Seni Gypsum. Pilih topik di bawah atau tulis pertanyaan Anda.', 'in');
-      if (panel.dataset.produk) kirim(panel.dataset.produk);
+      // Sapaan awal; jika datang dari "Tanya produk ini", langsung tanyakan produk itu
+      tambahBubble('Halo! Saya asisten AI Toko Seni Gypsum. Tanyakan soal produk, harga, pemasangan, atau jam buka toko.', 'in');
+      if (panel.dataset.produk) kirim('Jelaskan produk ' + panel.dataset.produk + ', termasuk harga dan spesifikasinya.');
     })();
     </script>
 </body>
