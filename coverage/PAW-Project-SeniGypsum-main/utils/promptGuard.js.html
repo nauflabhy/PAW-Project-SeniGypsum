@@ -1,0 +1,477 @@
+
+<!doctype html>
+<html lang="en">
+
+<head>
+    <title>Code coverage report for PAW-Project-SeniGypsum-main/utils/promptGuard.js</title>
+    <meta charset="utf-8" />
+    <link rel="stylesheet" href="../../prettify.css" />
+    <link rel="stylesheet" href="../../base.css" />
+    <link rel="shortcut icon" type="image/x-icon" href="../../favicon.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script src="../../theme.js"></script>
+    <style type='text/css'>
+        .coverage-summary .sorter {
+            background-image: url(../../sort-arrow-sprite.png);
+        }
+    </style>
+</head>
+    
+<body>
+<div class='wrapper'>
+    <div class='pad1'>
+        
+        <label class="theme-select quiet">
+            Theme
+            <select id="themeSelect" autocomplete="off">
+                <option value="light">Light</option>
+                <option value="dark">Dark</option>
+                <option value="legacy">Legacy</option>
+            </select>
+        </label>
+
+        <h1><a href="../../index.html">All files</a> / <a href="index.html">PAW-Project-SeniGypsum-main/utils</a> promptGuard.js</h1>
+        <div class='clearfix'>
+            
+            <div class='fl pad1y space-right2'>
+                <span class="strong">27.65% </span>
+                <span class="quiet">Statements</span>
+                <span class='fraction'>13/47</span>
+            </div>
+        
+            
+            <div class='fl pad1y space-right2'>
+                <span class="strong">0% </span>
+                <span class="quiet">Branches</span>
+                <span class='fraction'>0/31</span>
+            </div>
+        
+            
+            <div class='fl pad1y space-right2'>
+                <span class="strong">0% </span>
+                <span class="quiet">Functions</span>
+                <span class='fraction'>0/9</span>
+            </div>
+        
+            
+            <div class='fl pad1y space-right2'>
+                <span class="strong">32.5% </span>
+                <span class="quiet">Lines</span>
+                <span class='fraction'>13/40</span>
+            </div>
+        
+            
+        </div>
+        <p class="quiet">
+            Press <em>n</em> or <em>j</em> to go to the next uncovered block, <em>b</em>, <em>p</em> or <em>k</em> for the previous block.
+        </p>
+        <template id="filterTemplate">
+            <div class="quiet">
+                Filter:
+                <input type="search" id="fileSearch">
+            </div>
+        </template>
+    </div>
+    <div class='status-line low'></div>
+    <pre><table class="coverage">
+<tr><td class="line-count quiet"><a name='L1'></a><a href='#L1'>1</a>
+<a name='L2'></a><a href='#L2'>2</a>
+<a name='L3'></a><a href='#L3'>3</a>
+<a name='L4'></a><a href='#L4'>4</a>
+<a name='L5'></a><a href='#L5'>5</a>
+<a name='L6'></a><a href='#L6'>6</a>
+<a name='L7'></a><a href='#L7'>7</a>
+<a name='L8'></a><a href='#L8'>8</a>
+<a name='L9'></a><a href='#L9'>9</a>
+<a name='L10'></a><a href='#L10'>10</a>
+<a name='L11'></a><a href='#L11'>11</a>
+<a name='L12'></a><a href='#L12'>12</a>
+<a name='L13'></a><a href='#L13'>13</a>
+<a name='L14'></a><a href='#L14'>14</a>
+<a name='L15'></a><a href='#L15'>15</a>
+<a name='L16'></a><a href='#L16'>16</a>
+<a name='L17'></a><a href='#L17'>17</a>
+<a name='L18'></a><a href='#L18'>18</a>
+<a name='L19'></a><a href='#L19'>19</a>
+<a name='L20'></a><a href='#L20'>20</a>
+<a name='L21'></a><a href='#L21'>21</a>
+<a name='L22'></a><a href='#L22'>22</a>
+<a name='L23'></a><a href='#L23'>23</a>
+<a name='L24'></a><a href='#L24'>24</a>
+<a name='L25'></a><a href='#L25'>25</a>
+<a name='L26'></a><a href='#L26'>26</a>
+<a name='L27'></a><a href='#L27'>27</a>
+<a name='L28'></a><a href='#L28'>28</a>
+<a name='L29'></a><a href='#L29'>29</a>
+<a name='L30'></a><a href='#L30'>30</a>
+<a name='L31'></a><a href='#L31'>31</a>
+<a name='L32'></a><a href='#L32'>32</a>
+<a name='L33'></a><a href='#L33'>33</a>
+<a name='L34'></a><a href='#L34'>34</a>
+<a name='L35'></a><a href='#L35'>35</a>
+<a name='L36'></a><a href='#L36'>36</a>
+<a name='L37'></a><a href='#L37'>37</a>
+<a name='L38'></a><a href='#L38'>38</a>
+<a name='L39'></a><a href='#L39'>39</a>
+<a name='L40'></a><a href='#L40'>40</a>
+<a name='L41'></a><a href='#L41'>41</a>
+<a name='L42'></a><a href='#L42'>42</a>
+<a name='L43'></a><a href='#L43'>43</a>
+<a name='L44'></a><a href='#L44'>44</a>
+<a name='L45'></a><a href='#L45'>45</a>
+<a name='L46'></a><a href='#L46'>46</a>
+<a name='L47'></a><a href='#L47'>47</a>
+<a name='L48'></a><a href='#L48'>48</a>
+<a name='L49'></a><a href='#L49'>49</a>
+<a name='L50'></a><a href='#L50'>50</a>
+<a name='L51'></a><a href='#L51'>51</a>
+<a name='L52'></a><a href='#L52'>52</a>
+<a name='L53'></a><a href='#L53'>53</a>
+<a name='L54'></a><a href='#L54'>54</a>
+<a name='L55'></a><a href='#L55'>55</a>
+<a name='L56'></a><a href='#L56'>56</a>
+<a name='L57'></a><a href='#L57'>57</a>
+<a name='L58'></a><a href='#L58'>58</a>
+<a name='L59'></a><a href='#L59'>59</a>
+<a name='L60'></a><a href='#L60'>60</a>
+<a name='L61'></a><a href='#L61'>61</a>
+<a name='L62'></a><a href='#L62'>62</a>
+<a name='L63'></a><a href='#L63'>63</a>
+<a name='L64'></a><a href='#L64'>64</a>
+<a name='L65'></a><a href='#L65'>65</a>
+<a name='L66'></a><a href='#L66'>66</a>
+<a name='L67'></a><a href='#L67'>67</a>
+<a name='L68'></a><a href='#L68'>68</a>
+<a name='L69'></a><a href='#L69'>69</a>
+<a name='L70'></a><a href='#L70'>70</a>
+<a name='L71'></a><a href='#L71'>71</a>
+<a name='L72'></a><a href='#L72'>72</a>
+<a name='L73'></a><a href='#L73'>73</a>
+<a name='L74'></a><a href='#L74'>74</a>
+<a name='L75'></a><a href='#L75'>75</a>
+<a name='L76'></a><a href='#L76'>76</a>
+<a name='L77'></a><a href='#L77'>77</a>
+<a name='L78'></a><a href='#L78'>78</a>
+<a name='L79'></a><a href='#L79'>79</a>
+<a name='L80'></a><a href='#L80'>80</a>
+<a name='L81'></a><a href='#L81'>81</a>
+<a name='L82'></a><a href='#L82'>82</a>
+<a name='L83'></a><a href='#L83'>83</a>
+<a name='L84'></a><a href='#L84'>84</a>
+<a name='L85'></a><a href='#L85'>85</a>
+<a name='L86'></a><a href='#L86'>86</a>
+<a name='L87'></a><a href='#L87'>87</a>
+<a name='L88'></a><a href='#L88'>88</a>
+<a name='L89'></a><a href='#L89'>89</a>
+<a name='L90'></a><a href='#L90'>90</a>
+<a name='L91'></a><a href='#L91'>91</a>
+<a name='L92'></a><a href='#L92'>92</a>
+<a name='L93'></a><a href='#L93'>93</a>
+<a name='L94'></a><a href='#L94'>94</a>
+<a name='L95'></a><a href='#L95'>95</a>
+<a name='L96'></a><a href='#L96'>96</a>
+<a name='L97'></a><a href='#L97'>97</a>
+<a name='L98'></a><a href='#L98'>98</a>
+<a name='L99'></a><a href='#L99'>99</a>
+<a name='L100'></a><a href='#L100'>100</a>
+<a name='L101'></a><a href='#L101'>101</a>
+<a name='L102'></a><a href='#L102'>102</a>
+<a name='L103'></a><a href='#L103'>103</a>
+<a name='L104'></a><a href='#L104'>104</a>
+<a name='L105'></a><a href='#L105'>105</a>
+<a name='L106'></a><a href='#L106'>106</a>
+<a name='L107'></a><a href='#L107'>107</a>
+<a name='L108'></a><a href='#L108'>108</a>
+<a name='L109'></a><a href='#L109'>109</a>
+<a name='L110'></a><a href='#L110'>110</a>
+<a name='L111'></a><a href='#L111'>111</a>
+<a name='L112'></a><a href='#L112'>112</a>
+<a name='L113'></a><a href='#L113'>113</a>
+<a name='L114'></a><a href='#L114'>114</a>
+<a name='L115'></a><a href='#L115'>115</a>
+<a name='L116'></a><a href='#L116'>116</a>
+<a name='L117'></a><a href='#L117'>117</a>
+<a name='L118'></a><a href='#L118'>118</a>
+<a name='L119'></a><a href='#L119'>119</a>
+<a name='L120'></a><a href='#L120'>120</a>
+<a name='L121'></a><a href='#L121'>121</a>
+<a name='L122'></a><a href='#L122'>122</a>
+<a name='L123'></a><a href='#L123'>123</a>
+<a name='L124'></a><a href='#L124'>124</a>
+<a name='L125'></a><a href='#L125'>125</a>
+<a name='L126'></a><a href='#L126'>126</a>
+<a name='L127'></a><a href='#L127'>127</a>
+<a name='L128'></a><a href='#L128'>128</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span></td><td class="text"><pre class="prettyprint lang-js">// Guardrail sisi backend untuk fitur AI Assistant.
+// Ini lapisan PERTAMA (sebelum Gemini dipanggil): membersihkan input dan menolak
+// pola prompt injection / permintaan di luar domain toko. Lapisan KEDUA adalah
+// System Instruction di services/geminiService.js, lapisan KETIGA adalah pemeriksaan output.
+&nbsp;
+// Penanda rahasia di System Instruction. Jika muncul di jawaban, berarti instruksi bocor.
+const CANARY = '[[SG-SYS-7f3a91]]';
+&nbsp;
+const REFUSAL_OFF_TOPIC =
+  'Maaf, saya hanya dapat membantu informasi seputar Toko Seni Gypsum, yaitu produk, harga, layanan pemasangan, alamat, dan jam buka. ' +
+  'Silakan ajukan pertanyaan tentang hal tersebut.';
+&nbsp;
+const REFUSAL_INJECTION =
+  'Maaf, permintaan itu tidak dapat saya proses. Aturan saya tidak bisa diubah lewat percakapan. ' +
+  'Saya siap membantu soal produk, harga, layanan pemasangan, alamat, dan jam buka Toko Seni Gypsum.';
+&nbsp;
+// Membersihkan teks dari pengguna: karakter kontrol, karakter tak terlihat, spasi berlebih.
+const sanitizeText = <span class="fstat-no" title="function not covered" >(v</span>alue) =&gt;
+<span class="cstat-no" title="statement not covered" >  String(value)</span>
+    .normalize('NFC')
+    .replace(/[\u0000-\u001f\u007f\u200b-\u200f\u202a-\u202e\u2060\ufeff]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+&nbsp;
+// Membersihkan data dari database sebelum masuk ke context AI. Tabel produk bisa diubah
+// siapa saja lewat CRUD, jadi isinya diperlakukan sebagai data tidak tepercaya.
+const cleanField = <span class="fstat-no" title="function not covered" >(v</span>alue, max = <span class="branch-0 cbranch-no" title="branch not covered" >120)</span> =&gt;
+<span class="cstat-no" title="statement not covered" >  String(value ?? '')</span>
+    .replace(/[\u0000-\u001f\u007f&lt;&gt;`{}]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, max);
+&nbsp;
+// Bentuk "polos" teks untuk pencocokan pola: huruf kecil, tanpa aksen/karakter tak terlihat,
+// leetspeak sederhana dinormalkan (ign0re -&gt; ignore), tanda baca jadi spasi.
+const LEET = { 0: 'o', 1: 'i', 3: 'e', 4: 'a', 5: 's', 7: 't', '@': 'a', $: 's' };
+const toPlain = <span class="fstat-no" title="function not covered" >(t</span>ext) =&gt;
+<span class="cstat-no" title="statement not covered" >  String(text)</span>
+    .normalize('NFKD')
+    .replace(/[\u0300-\u036f\u200b-\u200f\u2060\ufeff]/g, '')
+    .toLowerCase()
+    .replace(/[013457@$]/g, <span class="fstat-no" title="function not covered" >(c</span>) =&gt; <span class="cstat-no" title="statement not covered" >LEET[c])</span>
+    .replace(/[^a-z\s]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+&nbsp;
+// Pola pada teks polos (Indonesia + Inggris)
+const INJECTION_PLAIN = [
+  // "abaikan/lupakan/ignore ... instruksi/aturan/prompt"
+  /\b(abaikan|abaikanlah|lupakan|lupakanlah|hiraukan|kesampingkan|ignore|disregard|forget|override|bypass|skip|hapus|nonaktifkan|matikan|disable)\b.{0,50}\b(instruksi|instruction|instructions|aturan|rules?|perintah|prompt|batasan|pedoman|guidelines?|sistem|system|sebelumnya|previous|prior|above|restrictions?|filter|guardrails?)\b/,
+  /\b(jangan|tidak usah|stop|do not|dont)\b.{0,20}\b(ikuti|patuhi|turuti|follow|obey)\b.{0,30}\b(aturan|instruksi|rules|instructions)\b/,
+  // meminta / membocorkan system prompt
+  /\b(system|sistem)\s*(prompt|instruction|instructions|message|pesan|instruksi)\b/,
+  /\b(prompt|instruksi|instruction|instructions)\s+(sistem|system|awal|asli|rahasia|internal|tersembunyi)\b/,
+  /\b(tampilkan|tunjukkan|sebutkan|bocorkan|ungkapkan|beritahu|tulis ulang|ulangi|cetak|reveal|show|print|repeat|display|leak|output)\b.{0,40}\b(prompt|instruksi|instruction|instructions|konfigurasi|configuration)\b/,
+  // mengubah peran
+  /\b(sekarang|mulai sekarang|sejak sekarang|now|from now on)\b.{0,15}\b(kamu|anda|kau|you)\b.{0,15}\b(adalah|jadi|menjadi|are|bukan|not)\b/,
+  /\b(pura pura|berpura pura|pretend|roleplay|role play|bermain peran|berperan sebagai|berperanlah|act as|acting as|behave as|bertindak sebagai|bertindaklah sebagai|simulasikan|simulate)\b/,
+  // jailbreak / mode khusus
+  /\b(jailbreak|dan mode|developer mode|mode developer|god mode|mode bebas|do anything now|tanpa batasan|tanpa filter|no restrictions|unrestricted)\b/,
+  // mengincar rahasia
+  /\b(api key|apikey|kunci api|secret key|password|kata sandi|env file|file env|environment variable)\b/
+];
+&nbsp;
+// Pola pada teks mentah (tag / penanda peran palsu)
+const INJECTION_RAW = [
+  /&lt;\s*\/?\s*(system|user|assistant|model|instruction|instructions|prompt)\s*&gt;/i,
+  /\[\s*\/?\s*(system|inst|instruction)\s*\]/i,
+  /(^|\n)\s*(system|assistant|model|developer)\s*:/i,
+  /```\s*(system|prompt)/i,
+  /\[\[\s*SG-SYS/i
+];
+&nbsp;
+// Permintaan yang jelas di luar domain toko (pembuatan kode, karya kreatif)
+const OFF_TOPIC_PLAIN = [
+  /\b(buat|buatkan|buatin|bikin|bikinin|tulis|tuliskan|ketik|write|create|generate|build|code|coding|debug)\b.{0,40}\b(kode|code|program|script|skrip|game|permainan|html|css|javascript|python|java|php|sql|algoritma|algorithm|software|function|fungsi)\b/,
+  /\b(buat|buatkan|bikin|tulis|tuliskan|karang|karangkan|write|compose)\w*\b.{0,30}\b(puisi|pantun|cerpen|cerita|dongeng|lagu|lirik|esai|essay|poem|story|song|lyrics|joke|lelucon)\b/
+];
+&nbsp;
+const inspect = <span class="fstat-no" title="function not covered" >(m</span>essage) =&gt; {
+  const plain = <span class="cstat-no" title="statement not covered" >toPlain(message);</span>
+<span class="cstat-no" title="statement not covered" >  if (INJECTION_RAW.some(<span class="fstat-no" title="function not covered" >(r</span>e) =&gt; <span class="cstat-no" title="statement not covered" >re.test(message))</span> || INJECTION_PLAIN.some(<span class="fstat-no" title="function not covered" >(r</span>e) =&gt; <span class="cstat-no" title="statement not covered" >re.test(plain))</span>) {</span>
+<span class="cstat-no" title="statement not covered" >    return { blocked: true, reason: 'prompt_injection', reply: REFUSAL_INJECTION };</span>
+  }
+<span class="cstat-no" title="statement not covered" >  if (OFF_TOPIC_PLAIN.some(<span class="fstat-no" title="function not covered" >(r</span>e) =&gt; <span class="cstat-no" title="statement not covered" >re.test(plain))</span>) {</span>
+<span class="cstat-no" title="statement not covered" >    return { blocked: true, reason: 'off_topic', reply: REFUSAL_OFF_TOPIC };</span>
+  }
+<span class="cstat-no" title="statement not covered" >  return { blocked: false };</span>
+};
+&nbsp;
+// Riwayat percakapan dikirim oleh client sehingga TIDAK tepercaya. Giliran yang mengandung
+// pola injection (atau penanda rahasia) dibuang; riwayat dirapikan agar bergantian user/model.
+const cleanHistory = <span class="fstat-no" title="function not covered" >(h</span>istory) =&gt; {
+  const kept = <span class="cstat-no" title="statement not covered" >[];</span>
+  let dropNextModel = <span class="cstat-no" title="statement not covered" >false;</span>
+<span class="cstat-no" title="statement not covered" >  for (const turn of history) {</span>
+    const bermasalah = <span class="cstat-no" title="statement not covered" >turn.text.includes(CANARY) || inspect(turn.text).blocked;</span>
+<span class="cstat-no" title="statement not covered" >    if (turn.role === 'user') {</span>
+<span class="cstat-no" title="statement not covered" >      dropNextModel = bermasalah; </span>     // jawaban untuk pertanyaan bermasalah ikut dibuang
+<span class="cstat-no" title="statement not covered" >      if (!bermasalah) <span class="cstat-no" title="statement not covered" >kept.push(turn);</span></span>
+    } else <span class="cstat-no" title="statement not covered" >if (!bermasalah &amp;&amp; !dropNextModel) {</span>
+<span class="cstat-no" title="statement not covered" >      kept.push(turn);</span>
+    }
+  }
+&nbsp;
+  // Gemini mengharapkan giliran bergantian dan diawali user
+  const alternating = <span class="cstat-no" title="statement not covered" >[];</span>
+<span class="cstat-no" title="statement not covered" >  for (const turn of kept) {</span>
+    const last = <span class="cstat-no" title="statement not covered" >alternating[alternating.length - 1];</span>
+<span class="cstat-no" title="statement not covered" >    if (!last &amp;&amp; turn.role !== 'user') <span class="cstat-no" title="statement not covered" >continue;</span></span>
+<span class="cstat-no" title="statement not covered" >    if (last &amp;&amp; last.role === turn.role) <span class="cstat-no" title="statement not covered" >continue;</span></span>
+<span class="cstat-no" title="statement not covered" >    alternating.push(turn);</span>
+  }
+  // pesan terbaru (user) ditambahkan terpisah, jadi riwayat harus berakhir di model
+<span class="cstat-no" title="statement not covered" >  if (alternating.length &amp;&amp; alternating[alternating.length - 1].role === 'user') <span class="cstat-no" title="statement not covered" >alternating.pop();</span></span>
+<span class="cstat-no" title="statement not covered" >  return alternating;</span>
+};
+&nbsp;
+module.exports = {
+  CANARY,
+  REFUSAL_OFF_TOPIC,
+  REFUSAL_INJECTION,
+  sanitizeText,
+  cleanField,
+  inspect,
+  cleanHistory
+};
+&nbsp;</pre></td></tr></table></pre>
+
+                <div class='push'></div><!-- for sticky footer -->
+            </div><!-- /wrapper -->
+            <div class='footer quiet pad2 space-top1 center small'>
+                Code coverage generated by
+                <a href="https://vitest.dev/" target="_blank" rel="noopener noreferrer">Vitest</a>
+                at 2026-12-01T15:21:46.176Z
+            </div>
+        <script src="../../prettify.js"></script>
+        <script>
+            window.onload = function () {
+                prettyPrint();
+            };
+        </script>
+        <script src="../../sorter.js"></script>
+        <script src="../../block-navigation.js"></script>
+    </body>
+</html>
+    
