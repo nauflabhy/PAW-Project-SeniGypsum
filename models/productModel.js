@@ -1,38 +1,30 @@
-// Model: satu-satunya tempat yang menulis query SQL untuk tabel produk.
-const db = require('../config/database');
+// Model: satu-satunya tempat yang mengakses tabel produk (lewat Sequelize).
+// Controller & service tetap memanggil getAll/getById/create/update/remove seperti sebelumnya,
+// dan hasilnya berupa objek biasa { id, name, price, category, spec }.
+const Produk = require('./produk');
 
-const COLUMNS = 'id, name, price, category, spec';
+const ATTRIBUTES = ['id', 'name', 'price', 'category', 'spec'];
 
 const Product = {
-  getAll: async () => {
-    const [rows] = await db.query(`SELECT ${COLUMNS} FROM produk ORDER BY id ASC`);
-    return rows;
-  },
+  getAll: async () =>
+    Produk.findAll({ attributes: ATTRIBUTES, order: [['id', 'ASC']], raw: true }),
 
-  getById: async (id) => {
-    const [rows] = await db.query(`SELECT ${COLUMNS} FROM produk WHERE id = ?`, [id]);
-    return rows[0] || null;
-  },
+  getById: async (id) =>
+    Produk.findByPk(id, { attributes: ATTRIBUTES, raw: true }),
 
   create: async ({ name, price, category, spec }) => {
-    const [result] = await db.query(
-      'INSERT INTO produk (name, price, category, spec) VALUES (?, ?, ?, ?)',
-      [name, price, category, spec]
-    );
-    return Product.getById(result.insertId);
+    const baru = await Produk.create({ name, price, category, spec });
+    return Product.getById(baru.id);
   },
 
   update: async (id, { name, price, category, spec }) => {
-    await db.query(
-      'UPDATE produk SET name = ?, price = ?, category = ?, spec = ? WHERE id = ?',
-      [name, price, category, spec, id]
-    );
+    await Produk.update({ name, price, category, spec }, { where: { id } });
     return Product.getById(id);
   },
 
   remove: async (id) => {
-    const [result] = await db.query('DELETE FROM produk WHERE id = ?', [id]);
-    return result.affectedRows > 0;
+    const jumlahTerhapus = await Produk.destroy({ where: { id } });
+    return jumlahTerhapus > 0;
   }
 };
 
