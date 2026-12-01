@@ -14,7 +14,7 @@ const geminiConfig = require('./config/gemini');
 const viewRoutes = require('./routes/viewRoutes');
 
 const app = express();
-const PORT = appConfig.port; // Port dibaca dari config/appConfig.js (bisa diubah lewat env PORT)
+const PORT = appConfig.port; 
 
 // 1. Konfigurasi View Engine EJS
 app.set('view engine', 'ejs');
