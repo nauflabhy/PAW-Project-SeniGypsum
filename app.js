@@ -41,9 +41,9 @@ app.use('/api', (req, res) => {
     res.status(404).json({ status: 'error', message: 'Endpoint API tidak ditemukan.' });
 });
 
-app.use('/health' (req, res) => {
-
-})
+app.get('/health', (req, res) => {
+  res.json({ status: 'ok' });
+});
 
 // Error handler harus dipasang paling akhir
 app.use(errorHandler);
