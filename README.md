@@ -97,6 +97,15 @@ Pengujian membandingkan tampilan markup <b>apa gitu</b> pada dua jenis output EJ
 <img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/a02a00c0-43f3-43c9-9bdd-ab584913aaaa" />
 
 
+sanitasi input
+Data produk dikirim dengan spasi di awal dan akhir nama Rizki Ramadan, kategori List Gypsum, dan spesifikasi <b>tes</b>. Setelah data dibaca kembali dari database, spasi di tepi setiap nilai telah dihapus, sementara spasi di tengah nama dan karakter pada spesifikasi tetap tersimpan. Hasil ini menunjukkan bahwa trim() membersihkan spasi yang tidak diperlukan tanpa mengubah isi utama input.
+<img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/757d07f7-c389-4e3a-aef4-14c9a32cf6ba" />
+
+
+
+
+
+
 
 
 
