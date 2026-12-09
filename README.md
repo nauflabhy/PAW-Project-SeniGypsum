@@ -92,3 +92,13 @@ mengirim pesan yang mengandung tag <b> melalui halaman Bantuan. Tag <b> dan </b>
 <img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/3986fa58-ef24-4e3b-909d-b2e32fd6fadd" />
 
 
+html escaping
+Pengujian membandingkan tampilan markup <b>apa gitu</b> pada dua jenis output EJS. Dengan <%= %>, browser menampilkan tag <b> sebagai teks literal. Dengan <%- %>, browser membentuk elemen <b> dan menampilkan apa gitu dengan huruf tebal. Pada katalog SeniGypsum, views/index.ejs menggunakan <%= produk.spec %> agar spesifikasi dari database ditampilkan sebagai teks.
+<img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/a02a00c0-43f3-43c9-9bdd-ab584913aaaa" />
+
+
+
+
+
+
+
