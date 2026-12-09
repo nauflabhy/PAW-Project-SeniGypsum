@@ -90,5 +90,9 @@ mengirim pesan yang mengandung tag <b> melalui halaman Bantuan. Tag <b> dan </b>
 <img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/a02a00c0-43f3-43c9-9bdd-ab584913aaaa" />
 <img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/3986fa58-ef24-4e3b-909d-b2e32fd6fadd" />
 
+sanitasi input
+<img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/757d07f7-c389-4e3a-aef4-14c9a32cf6ba" />
+
+
 
 
