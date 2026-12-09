@@ -81,6 +81,8 @@ Halaman chat: http://localhost:5173/bantuan. Frontend hanya memanggil `POST /api
 - [ ] Frontend: pesan user & jawaban AI tampil, indikator loading muncul, error tampil saat server mati / API key salah
 - [ ] Tampilan desktop dan mobile (DevTools responsive mode)
 
+
+-- week 12--
 Validasi input server-side
 Empat request JSON dikirim langsung ke POST /api/produk tanpa melalui form HTML. Server mengembalikan HTTP 400 dan memberikan pesan sesuai field yang bermasalah. Jumlah produk sebelum dan sesudah pengujian tetap lima, sehingga tidak ada produk baru yang tersimpan dari keempat request tersebut.
 <img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/fa111200-a3c6-4cb9-be3a-1fa5f3268682" />
