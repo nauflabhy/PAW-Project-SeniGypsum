@@ -101,6 +101,10 @@ sanitasi input
 Data produk dikirim dengan spasi di awal dan akhir nama Rizki Ramadan, kategori List Gypsum, dan spesifikasi <b>tes</b>. Setelah data dibaca kembali dari database, spasi di tepi setiap nilai telah dihapus, sementara spasi di tengah nama dan karakter pada spesifikasi tetap tersimpan. Hasil ini menunjukkan bahwa trim() membersihkan spasi yang tidak diperlukan tanpa mengubah isi utama input.
 <img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/757d07f7-c389-4e3a-aef4-14c9a32cf6ba" />
 
+sql injection
+Pengujian dilakukan pada endpoint GET /api/produk/:id. ID 1 menghasilkan HTTP 200 dan mengembalikan satu produk, sedangkan ID 999999 menghasilkan HTTP 404 karena tidak ada data yang cocok. Input O'Brien ditolak dengan HTTP 400. Backend memvalidasi format ID sebelum memanggil Produk.findByPk(id), sehingga teks yang mengandung apostrof tersebut tidak diteruskan ke query database.
+<img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/c8083b04-9617-4add-9b13-c26e8f32fee4" />
+
 
 
 
