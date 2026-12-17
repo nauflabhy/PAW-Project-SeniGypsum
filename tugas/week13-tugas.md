@@ -36,7 +36,7 @@ Pengujian dilakukan pada tanggal 17 Desember 2026 dengan menyimulasikan kegagala
 
 **Skenario:** nilai `GEMINI_API_KEY` di file `.env` dikosongkan, lalu server di-restart dan fitur chat digunakan.
 
-**Input:** `Berikan List harga semua produk`
+**Input:** `Tampilkan List Produk yang tersedia`
 
 <img width="959" height="533" alt="Screenshot 2026-12-17 191206" src="https://github.com/user-attachments/assets/b3e66d0b-0088-4ebc-9f68-c0a95be431cd" />
 Gambar A1
