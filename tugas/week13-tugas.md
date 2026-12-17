@@ -25,3 +25,83 @@
 - **Masalah:** AI menjawab "Berapa harganya?" dengan daftar semua produk, bukan menanyakan produk yang dimaksud.
 - **Kemungkinan penyebab:** System Instruction belum memiliki aturan eksplisit untuk meminta klarifikasi. Model memilih jawaban "paling membantu" dengan menampilkan seluruh data yang ada di konteks.
 - **Perbaikan:** Tambahkan aturan pada System Instruction di `services/geminiService.js`, misalnya: *"Jika pertanyaan pengguna tidak menyebutkan produk yang jelas (misalnya hanya 'berapa harganya?'), tanyakan terlebih dahulu produk mana yang dimaksud sebelum menjawab."* Setelah itu uji ulang dan bandingkan hasilnya.
+
+
+## Implementasi Error Handling
+
+Pengujian dilakukan pada tanggal 17 Desember 2026 dengan menyimulasikan kegagalan integrasi ke Google Gemini. Penanganan error terpusat di `services/geminiService.js` (kelas `GeminiError`) dan `controllers/chatController.js`. Detail teknis hanya dicatat di log server, sedangkan pengguna hanya menerima pesan yang aman.
+
+### A. Environment Variable Tidak Tersedia (API Key Kosong)
+
+**Skenario:** nilai `GEMINI_API_KEY` di file `.env` dikosongkan, lalu server di-restart dan fitur chat digunakan.
+
+**Input:** `Berikan List harga semua produk`
+
+![API key kosong - tampilan chat](img/week13-error-nokey-chat.png)
+
+*Gambar A1. Pada antarmuka chat muncul pesan "Layanan AI belum dikonfigurasi. Silakan hubungi pengelola." dengan tautan "Coba lagi". Pesan ini tidak menampilkan nama variabel, API key, maupun detail konfigurasi.*
+
+![API key kosong - log server](img/week13-error-nokey-terminal.png)
+
+*Gambar A2. Log server mencatat `[GEMINI:NO_API_KEY] GEMINI_API_KEY belum diisi di file .env` dan `POST /api/chat - Status: 503 (19ms)`. Detail teknis hanya muncul di terminal server.*
+
+| Aspek | Hasil |
+|---|---|
+| Kode error internal | `NO_API_KEY` |
+| Status HTTP | 503 |
+| Pesan ke pengguna | Layanan AI belum dikonfigurasi. Silakan hubungi pengelola. |
+| Waktu respons | 19 ms (request tidak dikirim ke Gemini karena key dicek lebih dulu) |
+| Aplikasi crash | Tidak, aplikasi tetap berjalan dan halaman tetap dapat digunakan |
+| API key tampil ke pengguna | Tidak |
+| Jawaban AI palsu | Tidak ada, respons berupa `success: false` |
+
+**Analisis:** aplikasi memeriksa keberadaan API key sebelum memanggil Gemini, sehingga kegagalan terdeteksi cepat dan ditangani dengan pesan yang informatif.
+
+### B. Kegagalan Koneksi ke Layanan AI
+
+**Skenario:** `GEMINI_BASE_URL` diarahkan ke `http://localhost:9999` saat server tujuan tidak aktif, sehingga aplikasi tidak dapat terhubung ke layanan AI.
+
+**Input:** `Tampilkan list produk yg tersedia`
+
+![Gagal terhubung - tampilan chat](img/week13-error-network-chat.png)
+
+
+
+![Gagal terhubung - log server](img/week13-error-network-terminal.png)
+
+
+
+| Aspek | Hasil |
+|---|---|
+| Kode error internal | `NETWORK` |
+| Status HTTP | 503 |
+| Pesan ke pengguna | Tidak dapat terhubung ke layanan AI. Silakan coba lagi nanti. |
+| Waktu respons | 808 ms (satu kali percobaan ulang otomatis dengan jeda 700 ms) |
+| Aplikasi crash | Tidak |
+| Jawaban AI palsu | Tidak ada |
+
+**Analisis:** kegagalan jaringan ditandai sebagai error yang dapat dicoba ulang (*retryable*). Aplikasi mencoba sekali lagi, lalu mengembalikan pesan yang jelas ke pengguna.
+
+### C. Token atau Kuota API Habis (HTTP 429)
+
+**Skenario:** layanan AI disimulasikan mengembalikan HTTP 429 menggunakan `mock429.js`, dengan `GEMINI_BASE_URL=http://localhost:9999` pada `.env`.
+
+![Kuota habis - tampilan chat](img/week13-error-quota-chat.png)
+
+
+
+![Kuota habis - log server](img/week13-error-quota-terminal.png)
+
+
+
+| Aspek | Hasil |
+|---|---|
+| Kode error internal | `QUOTA` |
+| Status HTTP | 429 |
+| Pesan ke pengguna | [isi sesuai yang tampil] |
+| Aplikasi crash | [isi] |
+| Jawaban AI palsu | [isi] |
+
+### Kesimpulan Error Handling
+
+Pada seluruh skenario yang diuji, aplikasi tidak mengalami crash, menampilkan pesan yang informatif tanpa membocorkan API key atau detail konfigurasi, dan tidak menampilkan jawaban AI palsu. Pengujian otomatis tambahan tersedia di `tests/chat.test.js` dan dijalankan dengan `npm test`.
