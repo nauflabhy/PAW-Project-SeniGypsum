@@ -34,17 +34,18 @@ Pengujian dilakukan pada tanggal 17 Desember 2026 dengan menyimulasikan kegagala
 
 ### A. Environment Variable Tidak Tersedia (API Key Kosong)
 
-**Skenario:** nilai `GEMINI_API_KEY` di file `.env` dikosongkan, lalu server di-restart dan fitur chat digunakan.
+**Skenario:** nilai `GEMINI_API_KEY` di file `.env` dikosongkan, lalu server di-restart dan fitur chat digunakan
 
-**Input:** `Tampilkan List Produk yang tersedia`
+**Input:** `Berikan list harga produk`
 
-<img width="959" height="533" alt="Screenshot 2026-12-17 191206" src="https://github.com/user-attachments/assets/b3e66d0b-0088-4ebc-9f68-c0a95be431cd" />
+<img width="959" height="533" alt="Screenshot 2026-12-17 190852" src="https://github.com/user-attachments/assets/c7470589-9a67-4df9-a52f-82be167cfa19" />
+
 Gambar A1
 
 
 *Gambar A1. Pada antarmuka chat muncul pesan "Layanan AI belum dikonfigurasi. Silakan hubungi pengelola." dengan tautan "Coba lagi". Pesan ini tidak menampilkan nama variabel, API key, maupun detail konfigurasi.*
 
-<img width="959" height="563" alt="Screenshot 2026-12-17 191217" src="https://github.com/user-attachments/assets/2285ed07-6443-431f-996d-2d1fcb3085cd" />
+<img width="959" height="563" alt="Screenshot 2026-12-17 191022" src="https://github.com/user-attachments/assets/fa06762b-b57e-431e-8804-4887aef97a69" />
 Gambar A2
 
 
