@@ -66,13 +66,12 @@ Gambar A2
 
 **Skenario:** `GEMINI_BASE_URL` diarahkan ke `http://localhost:9999` saat server tujuan tidak aktif, sehingga aplikasi tidak dapat terhubung ke layanan AI.
 
-**Input:** `Apa saja produk yang tersedia saat ini`
+**Input:** `Tampilkan list produk yang tersedia`
 
-<img width="959" height="531" alt="Screenshot 2026-12-17 191627" src="https://github.com/user-attachments/assets/79f5dd7b-8ff4-463a-a7ed-42e930011d0b" />
+<img width="959" height="533" alt="Screenshot 2026-12-17 191206" src="https://github.com/user-attachments/assets/d1df30d0-3794-493b-bee0-23763422d59f" />
 
 
-<img width="959" height="566" alt="Screenshot 2026-12-17 191633" src="https://github.com/user-attachments/assets/af92357d-93af-4824-b981-444c77af3a57" />
-
+<img width="959" height="563" alt="Screenshot 2026-12-17 191217" src="https://github.com/user-attachments/assets/32abbe5b-e217-471f-984d-964e580932b0" />
 
 
 
