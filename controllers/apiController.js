@@ -1,4 +1,5 @@
 const ProductModel = require('../models/productModel');
+const telegram = require('../services/telegramService');
 const asyncHandler = require('../utils/asyncHandler');
 const { validateProduk, parseId } = require('../utils/validator');
 
@@ -41,6 +42,7 @@ const apiController = {
     }
 
     const produk = await ProductModel.create(data);
+    telegram.notifyProduk('PRODUK BARU DITAMBAHKAN', produk); // tanpa await: tidak menunda response
     res.status(201).json({ status: 'success', message: 'Produk berhasil ditambahkan.', data: produk });
   }),
 
@@ -57,6 +59,7 @@ const apiController = {
     if (!(await ProductModel.getById(id))) return notFound(res, id);
 
     const produk = await ProductModel.update(id, data);
+    telegram.notifyProduk('PRODUK DIPERBARUI', produk);
     res.status(200).json({ status: 'success', message: 'Produk berhasil diperbarui.', data: produk });
   }),
 
@@ -65,8 +68,10 @@ const apiController = {
     const id = parseId(req.params.id);
     if (!id) return badId(res);
 
+    const produk = await ProductModel.getById(id); // disimpan untuk isi notifikasi
     const terhapus = await ProductModel.remove(id);
     if (!terhapus) return notFound(res, id);
+    if (produk) telegram.notifyProduk('PRODUK DIHAPUS', produk);
     res.status(200).json({ status: 'success', message: `Produk dengan ID ${id} berhasil dihapus.` });
   })
 };

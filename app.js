@@ -10,6 +10,8 @@ const errorHandler = require('./middlewares/errorHandler');
 const apiRoutes = require('./routes/apiRoutes');
 const chatRoutes = require('./routes/chatRoutes');
 const geminiService = require('./services/geminiService');
+const telegramBot = require('./services/telegramBot');
+const telegramService = require('./services/telegramService');
 const geminiConfig = require('./config/gemini');
 const viewRoutes = require('./routes/viewRoutes');
 
@@ -49,7 +51,12 @@ app.get('/health', (req, res) => {
 app.use(errorHandler);
 
 // 4. Menjalankan Server
-const start = () => app.listen(PORT, async () => {
+const start = () => app.listen(PORT, async (error) => {
+    // Express 5 meneruskan error listen (mis. port sudah dipakai) ke callback ini
+    if (error) {
+        console.error(`❌ Server gagal dijalankan: ${error.message}`);
+        process.exit(1);
+    }
     console.log(`====================================================`);
     console.log(`🚀 Server berhasil dijalankan!`);
     console.log(`💻 Frontend URL : http://localhost:${PORT}`);
@@ -65,7 +72,9 @@ const start = () => app.listen(PORT, async () => {
         console.log(`❌ Database      : GAGAL terhubung - ${err.message}`);
         console.log(`   Cek file .env lalu jalankan: npm run db:setup`);
     }
+    console.log(`✈️  Telegram Bot  : ${telegramService.isConfigured() ? 'long polling aktif' : 'TELEGRAM_BOT_TOKEN belum diisi di .env'}`);
     console.log(`====================================================`);
+    telegramBot.startPolling(); // hanya satu proses polling per server
 });
 
 // Server hanya dijalankan jika file ini dieksekusi langsung (node app.js).
