@@ -70,20 +70,17 @@ router.put('/produk/:id', validateId, validateProdukBody, apiController.updatePr
 Link: _(isi setelah video diunggah)_
 
 ## 6. Konfigurasi dan Hasil Load Testing
-Target `http://localhost:5173`, 200 request per endpoint, concurrency 20. Lingkungan: container Linux 1 CPU, Node 22, MariaDB lokal. Skrip: `scripts/loadtest.js`.
+Target `http://localhost:5173`, 200 request per endpoint, concurrency 20. Lingkungan: laptop Windows, server dan database lokal. Skrip: `scripts/loadtest.js` (`npm run loadtest`).
 
-| Kondisi | Endpoint | p50 (ms) | p95 (ms) | p99 (ms) | RPS | HTTP Status |
-|---|---|---|---|---|---|---|
-| Sebelum | /health | 23.7 | 58.9 | 66.6 | 584.4 | 200: 200 |
-| Sebelum | / | 66.9 | 110.9 | 118.0 | 278.4 | 200: 200 |
-| Sebelum | /api/produk | 35.6 | 52.1 | 54.7 | 534.0 | 200: 200 |
-| Sesudah | /health | 21.9 | 60.3 | 100.2 | 615.5 | 200: 200 |
-| Sesudah | / | 66.7 | 107.3 | 126.4 | 277.9 | 200: 200 |
-| Sesudah | /api/produk | 39.6 | 59.4 | 67.6 | 469.4 | 200: 200 |
+| Endpoint | p50 (ms) | p95 (ms) | p99 (ms) | RPS | HTTP Status |
+|---|---|---|---|---|---|
+| /health | 5.9 | 29.4 | 31.6 | 1690.3 | 200: 200 |
+| / | 35.1 | 59.2 | 75.9 | 509.8 | 200: 200 |
+| /api/produk | 8.6 | 12.1 | 14.2 | 2160.7 | 200: 200 |
 
-Masing-masing hanya satu kali jalan, sehingga selisih kecil belum bisa dibedakan dari variasi pengukuran. `/` paling lambat karena mengambil data dan merender EJS.
+Semua 600 request berhasil. `/` paling lambat karena mengambil data dan merender EJS.
 
-**Monitoring** (`/api/metrics` setelah E2E + load test): 619 request; 200: 614, 201: 1, 400: 2, 404: 1, 503: 1; p50 6.3 ms, p95 37 ms, p99 89.6 ms (diukur di sisi server); memori RSS 111.2 MB.
+**Monitoring** (dari pengujian di container Linux, bukan laptop di atas; `/api/metrics` setelah E2E + load test): 619 request; 200: 614, 201: 1, 400: 2, 404: 1, 503: 1; p50 6.3 ms, p95 37 ms, p99 89.6 ms (diukur di sisi server); memori RSS 111.2 MB.
 
 Contoh request log:
 ```json
