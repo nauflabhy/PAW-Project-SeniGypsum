@@ -9,6 +9,11 @@ const Product = {
   getAll: async () =>
     Produk.findAll({ attributes: ATTRIBUTES, order: [['id', 'ASC']], raw: true }),
 
+  /**
+   * Mengambil satu produk berdasarkan ID.
+   * @param {number} id - ID produk.
+   * @returns {Promise<{id:number,name:string,price:number,category:string,spec:string}|null>} null jika tidak ada.
+   */
   getById: async (id) =>
     Produk.findByPk(id, { attributes: ATTRIBUTES, raw: true }),
 

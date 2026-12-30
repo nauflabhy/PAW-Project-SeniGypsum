@@ -1,6 +1,11 @@
 // Validasi input produk. Dipakai oleh controller sebelum data dikirim ke model.
 const MAX_PRICE = 1000000000;
 
+/**
+ * Memvalidasi dan merapikan data produk dari client.
+ * @param {Object} body - isi request (name, price, category, spec).
+ * @returns {{errors: string[], data: Object}} errors kosong berarti data valid.
+ */
 const validateProduk = (body) => {
   const src = body && typeof body === 'object' ? body : {};
   const errors = [];

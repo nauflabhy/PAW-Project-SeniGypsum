@@ -10,7 +10,8 @@
     "start": "node app.js",
     "dev": "node app.js",
     "db:setup": "node utils/setupDb.js",
-    "test": "node --test tests/*.test.js"
+    "test": "node --test tests/*.test.js && vitest run",
+    "loadtest": "node scripts/loadtest.js"
   },
   "dependencies": {
     "dotenv": "^18.0.10",

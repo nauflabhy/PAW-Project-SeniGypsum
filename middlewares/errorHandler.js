@@ -4,7 +4,7 @@ const errorHandler = (err, req, res, next) => {
 
   // Body JSON rusak dari client = kesalahan client (400), bukan server
   const status = err.type === 'entity.parse.failed' ? 400 : err.status || 500;
-  if (status >= 500) console.error('[ERROR]', err);
+  if (status >= 500) console.error(`[ERROR] request_id=${req.id}`, err);
 
   const message =
     status === 400 && err.type === 'entity.parse.failed'

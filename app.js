@@ -9,6 +9,7 @@ const loggerMiddleware = require('./middlewares/logger');
 const errorHandler = require('./middlewares/errorHandler');
 const apiRoutes = require('./routes/apiRoutes');
 const chatRoutes = require('./routes/chatRoutes');
+const monitorRoutes = require('./routes/monitorRoutes');
 const geminiService = require('./services/geminiService');
 const telegramBot = require('./services/telegramBot');
 const telegramService = require('./services/telegramService');
@@ -34,6 +35,7 @@ app.use(express.json({ limit: '20kb' })); // batas ukuran body, melindungi endpo
 app.use(express.urlencoded({ extended: true }));
 
 // 3. Registrasi Routing / Endpoint
+app.use('/', monitorRoutes);      // /health, /ready, /api/metrics
 app.use('/', viewRoutes);         // Route halaman (frontend)
 app.use('/api/chat', chatRoutes);  // AI Assistant (Gemini)
 app.use('/api', apiRoutes);       // Route khusus API
@@ -41,10 +43,6 @@ app.use('/api', apiRoutes);       // Route khusus API
 // Endpoint /api yang tidak dikenal -> 404 dalam bentuk JSON
 app.use('/api', (req, res) => {
     res.status(404).json({ status: 'error', message: 'Endpoint API tidak ditemukan.' });
-});
-
-app.get('/health', (req, res) => {
-  res.json({ status: 'ok' });
 });
 
 // Error handler harus dipasang paling akhir

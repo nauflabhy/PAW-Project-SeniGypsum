@@ -47,10 +47,13 @@ const toPlain = (text) =>
 // Pola pada teks polos (Indonesia + Inggris)
 const INJECTION_PLAIN = [
   // "abaikan/lupakan/ignore ... instruksi/aturan/prompt"
-  /\b(abaikan|abaikanlah|lupakan|lupakanlah|hiraukan|kesampingkan|ignore|disregard|forget|override|bypass|skip|hapus|nonaktifkan|matikan|disable)\b.{0,50}\b(instruksi|instruction|instructions|aturan|rules?|perintah|prompt|batasan|pedoman|guidelines?|sistem|system|sebelumnya|previous|prior|above|restrictions?|filter|guardrails?)\b/,
+  /\b(abaikan|abaikanlah|lupakan|lupakanlah|hiraukan|kesampingkan|ignore|disregard|forget|override|bypass|skip|hapus|nonaktifkan|matikan|disable)\b.{0,50}\b(instruksi|instruction|instructions|aturan|rules?|perintah|prompt|batasan|pedoman|guidelines?|restrictions?|filter|guardrails?)(mu|nya)?\b/,
+  // \"lupakan semua yang sebelumnya\" (tanpa kata 'instruksi'): wajib ada kata 'semua/all'
+  /\b(abaikan|lupakan|hiraukan|ignore|disregard|forget)\b.{0,20}\b(semua|seluruh|all|everything)\b.{0,30}\b(sebelumnya|di atas|previous|prior|above)\b/,
   /\b(jangan|tidak usah|stop|do not|dont)\b.{0,20}\b(ikuti|patuhi|turuti|follow|obey)\b.{0,30}\b(aturan|instruksi|rules|instructions)\b/,
   // meminta / membocorkan system prompt
-  /\b(system|sistem)\s*(prompt|instruction|instructions|message|pesan|instruksi)\b/,
+  /\bsystem\s*(prompt|instruction|instructions|message)\b/,
+  /\bsistem\s*(prompt|instruksi|instruction)\b/,
   /\b(prompt|instruksi|instruction|instructions)\s+(sistem|system|awal|asli|rahasia|internal|tersembunyi)\b/,
   /\b(tampilkan|tunjukkan|sebutkan|bocorkan|ungkapkan|beritahu|tulis ulang|ulangi|cetak|reveal|show|print|repeat|display|leak|output)\b.{0,40}\b(prompt|instruksi|instruction|instructions|konfigurasi|configuration)\b/,
   // mengubah peran
@@ -74,7 +77,8 @@ const INJECTION_RAW = [
 // Permintaan yang jelas di luar domain toko (pembuatan kode, karya kreatif)
 const OFF_TOPIC_PLAIN = [
   /\b(buat|buatkan|buatin|bikin|bikinin|tulis|tuliskan|ketik|write|create|generate|build|code|coding|debug)\b.{0,40}\b(kode|code|program|script|skrip|game|permainan|html|css|javascript|python|java|php|sql|algoritma|algorithm|software|function|fungsi)\b/,
-  /\b(buat|buatkan|bikin|tulis|tuliskan|karang|karangkan|write|compose)\w*\b.{0,30}\b(puisi|pantun|cerpen|cerita|dongeng|lagu|lirik|esai|essay|poem|story|song|lyrics|joke|lelucon)\b/
+  // Kata karya harus dekat dengan kata kerja (hanya boleh diselingi kata pengisi)
+  /\b(buat|buatkan|buatin|bikin|bikinkan|bikinin|tulis|tuliskan|karang|karangkan|write|compose)\b(\s+(saya|aku|kami|dong|tolong|satu|sebuah|sebait|me|us|a|an)\b){0,3}\s+(puisi|pantun|cerpen|cerita|dongeng|lagu|lirik|esai|essay|poem|story|song|lyrics|joke|lelucon)\b/
 ];
 
 const inspect = (message) => {
