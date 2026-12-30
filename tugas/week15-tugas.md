@@ -67,7 +67,7 @@ router.put('/produk/:id', validateId, validateProdukBody, apiController.updatePr
 ![Chat](img/week15/chat.png)
 
 ## 5. Video E2E
-Link: _(isi setelah video diunggah)_
+Link: [https://youtu.be/z4RbdYPCQvA?si=o-jnGe0gIJlKXgD9]
 
 ## 6. Konfigurasi dan Hasil Load Testing
 Target `http://localhost:5173`, 200 request per endpoint, concurrency 20. Lingkungan: laptop Windows, server dan database lokal. Skrip: `scripts/loadtest.js` (`npm run loadtest`).
