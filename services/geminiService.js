@@ -2,7 +2,7 @@
 // Controller hanya memanggil generateReply(); tidak ada detail Gemini di luar file ini.
 const cfg = require('../config/gemini');
 const ProductModel = require('../models/productModel');
-const { shopMetaData } = require('../config/appConfig');
+const { shopMetaData } = require('../config/app');
 const { formatRupiah } = require('../utils/formatter');
 const { CANARY, REFUSAL_OFF_TOPIC, cleanField } = require('../utils/promptGuard');
 

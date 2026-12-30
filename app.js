@@ -2,7 +2,7 @@ require('dotenv').config();
 
 const express = require('express');
 const path = require('path');
-const appConfig = require('./config/appConfig');
+const appConfig = require('./config/app');
 const { formatRupiah } = require('./utils/formatter');
 const db = require('./config/database');
 const loggerMiddleware = require('./middlewares/logger');
@@ -16,7 +16,7 @@ const geminiConfig = require('./config/gemini');
 const viewRoutes = require('./routes/viewRoutes');
 
 const app = express();
-const PORT = appConfig.port; // Port dibaca dari config/appConfig.js (bisa diubah lewat env PORT)
+const PORT = appConfig.port; // Port dibaca dari config/app.js (bisa diubah lewat env PORT)
 
 // 1. Konfigurasi View Engine EJS
 app.set('view engine', 'ejs');

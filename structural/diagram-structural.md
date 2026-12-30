@@ -394,14 +394,14 @@ erDiagram
     }
 ```
 
-Hanya ada **satu tabel** (`produk`), tanpa relasi antar tabel. Data toko (nama, alamat, jam buka, biaya pemasangan) disimpan di `config/appConfig.js`, bukan di database.
+Hanya ada **satu tabel** (`produk`), tanpa relasi antar tabel. Data toko (nama, alamat, jam buka, biaya pemasangan) disimpan di `config/app.js`, bukan di database.
 
 ### Struktur Folder
 
 ```
 PAW-Project-SeniGypsum/
 ├── app.js                  # entry point + registrasi middleware & routes
-├── config/                 # appConfig, database (Sequelize), gemini, schema.sql, seedProduk
+├── config/                 # app.js, database (Sequelize), gemini, schema.sql, seedProduk
 ├── controllers/            # apiController, viewController, chatController
 ├── middlewares/            # logger, rateLimiter, validateChatInput, chatGuardrail, errorHandler
 ├── models/                 # produk.js (definisi tabel), productModel.js (operasi CRUD)
